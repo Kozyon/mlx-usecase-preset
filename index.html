@@ -65,6 +65,7 @@ h2{margin:0;font-size:18px;line-height:28px;font-weight:500}
 .chips{display:flex;flex-wrap:wrap;gap:8px;flex:1;align-items:center}
 .chip{display:inline-flex;align-items:center;gap:8px;height:24px;background:#f1eded;border-radius:6px;padding:0 8px;font:500 12px/18px Inter,sans-serif;color:#1d192b;white-space:nowrap}
 .chip .nm{display:inline-flex;align-items:center;gap:4px}
+.chip.more{cursor:pointer;padding:0 8px}
 .chip button{border:0;background:none;padding:0;display:grid;place-items:center;cursor:pointer;color:#696767}
 .chip button .ms{font-size:18px}
 .ai{width:16px;height:16px;border-radius:3px;display:inline-block;flex:none;object-fit:cover}
@@ -256,7 +257,7 @@ function render(){
   const ucOpen=st.open==='uc';
   $('ucFld').classList.toggle('focus',ucOpen);
   $('ucClr').hidden=!st.sel.length;
-  $('ucChips').innerHTML=st.sel.map(i=>{const a=byId[i];return`<span class="chip"><span class="nm">${ico(a)}${esc(short(a))}</span><button data-rm="${i}" aria-label="Remove ${esc(short(a))}"><i class="ms">close</i></button></span>`}).join('')+`<input id="ucQ" placeholder="${st.sel.length?'':'Search or select usecase'}" value="${esc(st.q)}" aria-label="Search usecase" autocomplete="off">`;
+  $('ucChips').innerHTML=st.sel.slice(0,2).map(i=>{const a=byId[i];return`<span class="chip"><span class="nm">${ico(a)}${esc(short(a))}</span><button data-rm="${i}" aria-label="Remove ${esc(short(a))}"><i class="ms">close</i></button></span>`}).join('')+(st.sel.length>2?`<span class="chip more tip" data-more data-tip="${esc(join(st.sel.slice(2).map(i=>short(byId[i]))))}">+${st.sel.length-2}</span>`:'')+`<input id="ucQ" placeholder="${st.sel.length?'':'Search or select usecase'}" value="${esc(st.q)}" aria-label="Search usecase" autocomplete="off">`;
   const list=APPS.filter(a=>a.n.toLowerCase().includes(st.q.toLowerCase()));
   $('ucMenu').hidden=!ucOpen;
   $('ucMenu').innerHTML=list.length?list.map(a=>{const sel=st.sel.includes(a.id),rl=recLine(a);return`<div class="opt${sel?' sel':''}" data-app="${a.id}"><span class="it">${ico(a,1)}<span class="tx">${esc(a.n)}${rl?`<span class="sub">${esc(rl)}</span>`:''}</span></span>${sel?'<i class="ms tick">check</i>':''}</div>`}).join(''):'<div class="opt empty">No usecase found</div>';
@@ -285,6 +286,7 @@ document.addEventListener('click',e=>{
   const t=e.target,q=s=>t.closest(s);
   let x;
   document.querySelectorAll('.tip.show').forEach(el=>{if(el!==q('.tip'))el.classList.remove('show')});
+  if(q('[data-more]')){if(st.open!=='uc'){st.open='uc';render()}focusQ();return}
   if(x=q('.tip')){x.classList.toggle('show');return}
   if(x=q('[data-rm]')){st.sel=st.sel.filter(i=>i!==x.dataset.rm);preset();render();return}
   if(q('#ucClr')){st.sel=[];render();return}
